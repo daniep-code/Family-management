@@ -1,0 +1,8 @@
+{
+  "name": "Tribu - Shared Family & Home Management",
+  "description": "Visual family organizer for parents to balance recurring household chores, unified calendar schedule for kids and pets, notes, and collaborative home harmony.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

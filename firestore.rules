@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // User profile: Store and sync user's active family workspace across devices
+    match /users/{userId} {
+      allow get, write: if isAuthenticated() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // Families workspace and subcollections (Private: requires authentication)
+    match /families/{familyId} {
+      allow get: if isAuthenticated() && isValidId(familyId);
+      allow list: if false;
+      allow write: if isAuthenticated() && isValidId(familyId);
+
+      match /tasks/{taskId} {
+        allow list, get: if isAuthenticated() && isValidId(familyId);
+        allow create, update, delete: if isAuthenticated() && isValidId(familyId) && isValidId(taskId);
+      }
+
+      match /events/{eventId} {
+        allow list, get: if isAuthenticated() && isValidId(familyId);
+        allow create, update, delete: if isAuthenticated() && isValidId(familyId) && isValidId(eventId);
+      }
+
+      match /notes/{noteId} {
+        allow list, get: if isAuthenticated() && isValidId(familyId);
+        allow create, update, delete: if isAuthenticated() && isValidId(familyId) && isValidId(noteId);
+      }
+    }
+
+    // Connection test document
+    match /test/{testId} {
+      allow read, write: if true;
+    }
+  }
+}

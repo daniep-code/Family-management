@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "Family": {
+      "title": "Family",
+      "description": "Family workspace with members, categories, and invited collaborator emails",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "members": { "type": "string", "description": "JSON serialized or array of members" },
+        "categories": { "type": "string", "description": "JSON serialized or array of categories" },
+        "invitedEmails": { "type": "string", "description": "JSON serialized array of invited member emails" },
+        "ownerEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Unified task and calendar event entity with recurring and one-off scheduling",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "categories": { "type": "string", "description": "JSON serialized or array of category IDs" },
+        "assignedTo": { "type": "string", "maxLength": 64 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "isRecurring": { "type": "boolean" },
+        "recurrence": { "type": "string", "description": "JSON serialized recurrence config" },
+        "date": { "type": "string", "maxLength": 30 },
+        "time": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "location": { "type": "string", "maxLength": 200 },
+        "completed": { "type": "boolean" },
+        "completedBy": { "type": "string", "maxLength": 64 },
+        "completedAt": { "type": "string" },
+        "familyId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "title", "assignedTo", "completed"]
+    },
+    "FamilyNote": {
+      "title": "FamilyNote",
+      "description": "Family note with edit capabilities and expand/collapse",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 5000 },
+        "memberId": { "type": "string", "maxLength": 64 },
+        "categoryIds": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "color": { "type": "string", "maxLength": 100 },
+        "familyId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "title", "content"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile with their active workspace identifier across devices",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "activeFamilyId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile document linking account to their active family workspace"
+    },
+    "/families/{familyId}": {
+      "schema": "Family",
+      "description": "Family root document"
+    },
+    "/families/{familyId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Unified tasks and calendar events"
+    },
+    "/families/{familyId}/notes/{noteId}": {
+      "schema": "FamilyNote",
+      "description": "Notes collection"
+    }
+  }
+}
